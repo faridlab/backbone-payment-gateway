@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "gateway_provider_code", rename_all = "snake_case")]
 pub enum GatewayProviderCode {
+    #[default]
     Manual,
     Midtrans,
     Xendit,
@@ -38,13 +37,7 @@ impl FromStr for GatewayProviderCode {
             "xendit" => Ok(Self::Xendit),
             "doku" => Ok(Self::Doku),
             "stripe" => Ok(Self::Stripe),
-            _ => Err(format!("Unknown GatewayProviderCode variant: {}", s)),
+            _ => Err(format!("Unknown GatewayProviderCode variant: {s}")),
         }
-    }
-}
-
-impl Default for GatewayProviderCode {
-    fn default() -> Self {
-        Self::Manual
     }
 }

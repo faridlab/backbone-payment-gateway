@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "gateway_party_type", rename_all = "snake_case")]
 pub enum GatewayPartyType {
+    #[default]
     Customer,
     Supplier,
     Employee,
@@ -32,13 +31,7 @@ impl FromStr for GatewayPartyType {
             "customer" => Ok(Self::Customer),
             "supplier" => Ok(Self::Supplier),
             "employee" => Ok(Self::Employee),
-            _ => Err(format!("Unknown GatewayPartyType variant: {}", s)),
+            _ => Err(format!("Unknown GatewayPartyType variant: {s}")),
         }
-    }
-}
-
-impl Default for GatewayPartyType {
-    fn default() -> Self {
-        Self::Customer
     }
 }

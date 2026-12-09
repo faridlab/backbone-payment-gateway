@@ -10,26 +10,31 @@ pub use error::{ServiceError, ServiceResult};
 pub mod gateway_transaction_service;
 pub mod payment_gateway_provider_service;
 
-
-pub use gateway_transaction_service::GatewayTransactionService;
-pub use payment_gateway_provider_service::PaymentGatewayProviderService;
 pub use gateway_transaction_service::GatewayTransactionRowRules;
+pub use gateway_transaction_service::GatewayTransactionService;
 pub use payment_gateway_provider_service::PaymentGatewayProviderRowRules;
+pub use payment_gateway_provider_service::PaymentGatewayProviderService;
 
 /// A `GatewayTransactionService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_gateway_transaction_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::GatewayTransactionRepository>,
 ) -> GatewayTransactionService {
-    GatewayTransactionService::with_repository(repository).with_guard(std::sync::Arc::new(GatewayTransactionRowRules))
+    GatewayTransactionService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(GatewayTransactionRowRules))
 }
 
 /// A `PaymentGatewayProviderService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_payment_gateway_provider_service(
-    repository: std::sync::Arc<crate::infrastructure::persistence::PaymentGatewayProviderRepository>,
+    repository: std::sync::Arc<
+        crate::infrastructure::persistence::PaymentGatewayProviderRepository,
+    >,
 ) -> PaymentGatewayProviderService {
-    PaymentGatewayProviderService::with_repository(repository).with_guard(std::sync::Arc::new(PaymentGatewayProviderRowRules))
+    PaymentGatewayProviderService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(PaymentGatewayProviderRowRules))
 }
 
 // This directory's extension (hand-written; ADR-0031).

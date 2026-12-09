@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "gateway_direction", rename_all = "snake_case")]
 pub enum GatewayDirection {
+    #[default]
     Receive,
     Pay,
 }
@@ -29,13 +28,7 @@ impl FromStr for GatewayDirection {
         match s.to_lowercase().as_str() {
             "receive" => Ok(Self::Receive),
             "pay" => Ok(Self::Pay),
-            _ => Err(format!("Unknown GatewayDirection variant: {}", s)),
+            _ => Err(format!("Unknown GatewayDirection variant: {s}")),
         }
-    }
-}
-
-impl Default for GatewayDirection {
-    fn default() -> Self {
-        Self::Receive
     }
 }

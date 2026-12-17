@@ -3,6 +3,16 @@
 //! (ADR-001 §5). Requires DATABASE_URL pointing at a DB with the
 //! `payment_gateway` schema migrated, including `resolve_webhook_target`.
 //!
+//! Setup: these probes need only this module's own migrations
+//! (`migrations/*.up.sql`, in filename order) on an empty database; no sibling
+//! module's tables are read. Run them with the opt-in feature, because the
+//! default run compiles this file away:
+//!
+//!   DATABASE_URL=postgresql://... cargo test --features codecs --test gateway_codec_probes
+//!
+//! (`gateway_seam.rs` is the one test here that also needs sibling schemas;
+//! its header lists them.)
+//!
 //! PGC-0 DOKU's digest construction matches the pinned doc vector (computed
 //!      out-of-band in python, never by this crate's own code).
 //! PGC-1 a validly signed DOKU settlement settles exactly once: one fee post,
@@ -229,8 +239,8 @@ async fn seed_txn(
     )
     .bind(txn)
     .bind(provider)
-    .bind(provider_txn_id)
     .bind(code)
+    .bind(provider_txn_id)
     .bind(gross)
     .bind(fee)
     .bind(gross - fee)

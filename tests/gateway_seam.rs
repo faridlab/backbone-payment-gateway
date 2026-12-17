@@ -10,6 +10,18 @@
 //!
 //! Requires a live Postgres with BOTH the `payment` and `payment_gateway` schemas
 //! migrated, at DATABASE_URL. Dev-only edge on backbone-payment (ADR-002).
+//!
+//! Setup: apply each module's `migrations/*.up.sql` in filename order, modules in
+//! this order on one empty database:
+//!   1. backbone-auditlog   (accounting's audit-journal migration calls
+//!                           `auditlog.capture_data_change`)
+//!   2. backbone-accounting (the seam seeds `accounting.accounts`)
+//!   3. backbone-banking    (payment's state-fusion migration reads
+//!                           `banking.bank_clearances` with no existence guard)
+//!   4. backbone-payment    (the version this crate's dev-dependency resolves)
+//!   5. this module
+//! Without 1 and 2 the seed of `accounting.accounts` fails; without 3 the payment
+//! migrations stop at state-fusion.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};

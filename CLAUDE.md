@@ -22,6 +22,16 @@ CI (`.github/workflows/crate-release.yml`, calling the shared backbone-framework
 build, library tests, the schema rule ratchet, the module dependency allowlist and the Rust
 quality ratchet (fmt, clippy, `schema doctor` / `undeclared`).
 
+## Database tests
+
+- `tests/gateway_codec_probes.rs` runs only with `--features codecs`; the default `cargo test` skips
+  it. `tests/gateway_webhook_probes.rs` and the codec probes need an empty Postgres at `DATABASE_URL`
+  with this module's migrations applied, nothing else.
+- `tests/gateway_seam.rs` also needs the sibling schemas, applied before this module's, in this
+  order: backbone-auditlog, backbone-accounting, backbone-banking, backbone-payment. The test's
+  header says why each is needed.
+- `tests/integration_tests.rs` needs a running service (`API_BASE_URL`, `API_TOKEN`).
+
 <!-- rust-rules:start (full text: metaphora docs/handbook/rust-rules.md) -->
 ## Rust rules (NS01 to NS12)
 
